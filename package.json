@@ -1,0 +1,45 @@
+{
+  "name": "hotel-booking-playwright",
+  "version": "1.0.0",
+  "description": "SDET E2E + API suite for Shady Meadows B&B (Restful-Booker Platform)",
+  "private": true,
+  "scripts": {
+    "test": "playwright test --project=chromium",
+    "test:smoke": "playwright test --project=chromium --grep @smoke",
+    "test:regression": "playwright test --project=chromium --grep @regression",
+    "test:e2e": "playwright test --project=chromium --grep @e2e",
+    "test:api": "playwright test --project=chromium --grep @api",
+    "test:negative": "playwright test --project=chromium --grep @negative",
+    "test:a11y": "playwright test --project=chromium --grep @a11y",
+    "test:cross-browser": "playwright test",
+    "test:headed": "playwright test --project=chromium --headed",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report reports/html",
+    "allure:generate": "allure generate allure-results --clean -o reports/allure",
+    "allure:open": "allure open reports/allure",
+    "docs:pdf": "node scripts/generate-pdf.js",
+    "lint": "eslint src tests"
+  },
+  "keywords": [
+    "playwright",
+    "typescript",
+    "sdet",
+    "hotel-booking",
+    "e2e"
+  ],
+  "author": "Chirag Khanduja",
+  "license": "MIT",
+  "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.62.1",
+    "@types/node": "^26.2.0",
+    "allure-commandline": "^2.43.0",
+    "allure-playwright": "^3.10.2",
+    "dotenv": "^16.4.7",
+    "eslint": "^10.8.1",
+    "eslint-plugin-playwright": "^2.11.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.67.0"
+  }
+}

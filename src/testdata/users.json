@@ -1,0 +1,14 @@
+{
+  "validAdmin": {
+    "username": "admin",
+    "password": "password"
+  },
+  "invalidAdmin": {
+    "username": "admin",
+    "password": "wrong-password"
+  },
+  "emptyAdmin": {
+    "username": "",
+    "password": ""
+  }
+}

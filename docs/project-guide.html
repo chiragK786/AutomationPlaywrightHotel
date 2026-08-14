@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hotel Booking Automation — SDET Project Guide</title>
+  <style>
+    :root {
+      --ink: #1c2430;
+      --muted: #5b6573;
+      --line: #d9dee6;
+      --accent: #1f4e5f;
+      --wash: #f4f7f8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font: 11.5pt/1.5 "Georgia", "Times New Roman", serif;
+    }
+    h1, h2, h3, h4 {
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      color: var(--accent);
+      page-break-after: avoid;
+    }
+    h1 { font-size: 26pt; letter-spacing: -0.03em; margin: 0 0 8px; }
+    h2 { font-size: 15pt; border-bottom: 1px solid var(--line); padding-bottom: 4px; margin-top: 28px; }
+    h3 { font-size: 12pt; margin-bottom: 6px; }
+    p, li { color: var(--ink); }
+    .muted { color: var(--muted); }
+    .cover {
+      min-height: 100vh;
+      padding: 48px 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(180deg, #f7fafb 0%, #ffffff 55%);
+    }
+    .kicker {
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 10pt;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .meta { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 10.5pt; color: var(--muted); }
+    .chip {
+      display: inline-block;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 9pt;
+      border: 1px solid var(--line);
+      padding: 3px 8px;
+      margin: 0 6px 6px 0;
+      border-radius: 3px;
+    }
+    .page { padding: 40px 56px 48px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 9.5pt;
+      margin: 10px 0 18px;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 7px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--wash); color: var(--accent); }
+    code, .path {
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 9.5pt;
+      background: var(--wash);
+      padding: 1px 4px;
+    }
+    pre {
+      background: var(--wash);
+      border: 1px solid var(--line);
+      padding: 12px 14px;
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 8.8pt;
+      white-space: pre-wrap;
+      page-break-inside: avoid;
+    }
+    .box {
+      border: 1px solid var(--line);
+      padding: 12px 14px;
+      background: var(--wash);
+      page-break-inside: avoid;
+    }
+    .arch {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 9.5pt;
+    }
+    .arch div {
+      border: 1px solid var(--line);
+      padding: 10px;
+      background: #fff;
+    }
+    .arch strong { display: block; color: var(--accent); margin-bottom: 4px; }
+    @page { margin: 18mm 16mm 20mm; }
+    @media print {
+      .cover, .page { padding: 0; min-height: auto; }
+      .cover { page-break-after: always; }
+      a { color: inherit; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <section class="cover">
+    <div>
+      <div class="kicker">SDET portfolio · Playwright · TypeScript</div>
+      <h1>Hotel Booking Automation</h1>
+      <p class="muted" style="font-size:13pt;max-width:36em;">
+        End-to-end and API test framework for Shady Meadows B&amp;B
+        (Restful-Booker Platform). Page objects, tagged suites, HTML reporting, Jenkins.
+      </p>
+      <div style="margin-top:22px;">
+        <span class="chip">Playwright</span>
+        <span class="chip">TypeScript</span>
+        <span class="chip">POM</span>
+        <span class="chip">API + UI</span>
+        <span class="chip">Jenkins</span>
+        <span class="chip">HTML / Allure / JUnit</span>
+      </div>
+    </div>
+    <div class="meta">
+      <div>Author: Chirag Khanduja</div>
+      <div>Application: https://automationintesting.online</div>
+      <div>Document version 1.0 · August 2026</div>
+    </div>
+  </section>
+
+  <section class="page">
+    <h2>1. Why this application</h2>
+    <p>
+      I needed a public hotel-booking site that still looks like real product work in an interview,
+      without fighting CAPTCHAs on Booking.com. Restful-Booker Platform is a B&amp;B site with a
+      guest flow (search rooms, reserve, contact the hotel) and an admin flow (login, rooms, messages).
+      It also exposes REST APIs behind <code>/api/*</code>, so the same repo can show UI automation and API checks.
+    </p>
+    <p>
+      The hosted demo wipes its data roughly every ten minutes. Tests therefore generate their own
+      stay dates and guest names. That is annoying in CI, but it is also a realistic constraint —
+      shared test environments behave the same way.
+    </p>
+    <p>Admin panel (public demo): username <code>admin</code>, password <code>password</code>.</p>
+
+    <h2>2. What the suite is meant to prove</h2>
+    <ul>
+      <li>A guest can find a room and complete a reservation.</li>
+      <li>The contact form accepts a valid message and rejects junk.</li>
+      <li>Admin login works, bad passwords do not, and a room can be created after login.</li>
+      <li>Room, booking, auth and message APIs return the status codes we actually rely on.</li>
+      <li>Reports land in HTML (and JUnit for Jenkins) without extra manual steps.</li>
+    </ul>
+
+    <h2>3. Stack</h2>
+    <table>
+      <tr><th>Piece</th><th>Choice</th><th>Why</th></tr>
+      <tr><td>Runner / assertions</td><td>Playwright Test</td><td>One tool for UI, API, traces, HTML report</td></tr>
+      <tr><td>Language</td><td>TypeScript (strict)</td><td>Page objects and payloads stay typed</td></tr>
+      <tr><td>Pattern</td><td>Page Object Model + fixtures</td><td>Specs stay short; locators live in one place</td></tr>
+      <tr><td>Data</td><td>JSON + builders</td><td>Static admin users, generated guests/dates</td></tr>
+      <tr><td>A11y</td><td>axe-core</td><td>Scan attached to the HTML report</td></tr>
+      <tr><td>CI</td><td>Jenkins (Declarative + Docker)</td><td>HTML Publisher + JUnit</td></tr>
+      <tr><td>Reports</td><td>Playwright HTML, JUnit, Allure</td><td>Local debug vs CI history</td></tr>
+    </table>
+
+    <h2>4. Framework shape</h2>
+    <div class="arch">
+      <div><strong>tests/</strong>Tagged specs only. No locators, no HTTP URLs copied around.</div>
+      <div><strong>src/pages</strong>Home, reservation, admin login, admin rooms. Shared BasePage for navigation.</div>
+      <div><strong>src/api</strong>One <code>HotelApi</code> client over <code>/api/room</code>, <code>/booking</code>, <code>/auth/login</code>, <code>/message</code>.</div>
+      <div><strong>src/fixtures</strong>Injects page objects and the API client into every test.</div>
+      <div><strong>src/testdata</strong>Admin users and a small guest table for data-driven API bookings.</div>
+      <div><strong>Jenkinsfile</strong>Install, lint, test, publish HTML + JUnit, archive traces.</div>
+    </div>
+    <p>
+      Locators prefer <code>getByRole</code> / <code>getByTestId</code> where the app actually has them
+      (<code>ContactName</code>, <code>roomName</code>, <code>#doLogin</code>, <code>#doReservation</code>).
+      The booking form still uses <code>name="firstname"</code> etc., so those stay as CSS.
+    </p>
+
+    <h2>5. Coverage matrix</h2>
+    <table>
+      <tr><th>ID</th><th>Type</th><th>Scenario</th><th>Tag</th></tr>
+      <tr><td>SM-01</td><td>Smoke</td><td>Home loads, rooms listed, contact/booking sections visible</td><td>@smoke</td></tr>
+      <tr><td>SM-02</td><td>Smoke</td><td>Admin link opens the login form</td><td>@smoke</td></tr>
+      <tr><td>E2E-01</td><td>E2E</td><td>Guest books the first available room end to end</td><td>@e2e</td></tr>
+      <tr><td>E2E-02</td><td>E2E</td><td>Guest opens a Double room from the cards</td><td>@e2e</td></tr>
+      <tr><td>E2E-03</td><td>E2E</td><td>Contact form thanks the sender</td><td>@e2e</td></tr>
+      <tr><td>REG-01</td><td>Regression</td><td>Valid admin login lands on /admin/rooms</td><td>@regression</td></tr>
+      <tr><td>REG-02</td><td>Negative</td><td>Wrong admin password shows “Invalid credentials”</td><td>@negative</td></tr>
+      <tr><td>REG-03</td><td>Regression</td><td>Admin creates a room, then logs out</td><td>@admin</td></tr>
+      <tr><td>REG-04</td><td>Regression</td><td>Check Availability still returns rooms</td><td>@regression</td></tr>
+      <tr><td>NEG-01</td><td>Negative</td><td>Empty reservation form is rejected</td><td>@negative</td></tr>
+      <tr><td>NEG-02</td><td>Boundary</td><td>Firstname &lt; 3 characters</td><td>@negative</td></tr>
+      <tr><td>NEG-03</td><td>Boundary</td><td>Phone too short</td><td>@negative</td></tr>
+      <tr><td>NEG-04</td><td>Negative</td><td>Empty / short contact message</td><td>@negative</td></tr>
+      <tr><td>API-01</td><td>API</td><td>Login returns a token; bad password is 401</td><td>@api</td></tr>
+      <tr><td>API-02</td><td>API</td><td>GET /api/room and branding payload</td><td>@api</td></tr>
+      <tr><td>API-03</td><td>API</td><td>POST booking + data-driven guest list</td><td>@api</td></tr>
+      <tr><td>API-04</td><td>API</td><td>Bookings list without cookie is 401</td><td>@api</td></tr>
+      <tr><td>API-05</td><td>API</td><td>Message API happy path and validation</td><td>@api</td></tr>
+      <tr><td>A11Y-01</td><td>A11y</td><td>axe scan on home; html lang; labelled login fields</td><td>@a11y</td></tr>
+    </table>
+
+    <h2>6. How to run it locally</h2>
+    <pre>cp .env.example .env
+npm install
+npx playwright install --with-deps chromium
+
+npm test                 # chromium, everything
+npm run test:smoke
+npm run test:e2e
+npm run test:api
+npm run test:headed
+npm run report           # Playwright HTML report</pre>
+    <p>
+      Cross-browser is already in <code>playwright.config.ts</code> (Chromium, Firefox, WebKit).
+      Default npm scripts stick to Chromium so a laptop run does not take forever against a public site.
+    </p>
+
+    <h2>7. Reporting</h2>
+    <ul>
+      <li><strong>Playwright HTML</strong> — <code>reports/html/index.html</code>. Screenshots, traces on retry, video on failure.</li>
+      <li><strong>JUnit XML</strong> — <code>reports/junit/results.xml</code>, consumed by Jenkins.</li>
+      <li><strong>Allure</strong> — raw results in <code>allure-results/</code>. Generate with <code>npm run allure:generate</code>.</li>
+    </ul>
+    <p>
+      Failed UI tests keep a screenshot and a video. First retry collects a trace; open it with
+      <code>npx playwright show-trace</code> when something only fails in Jenkins.
+    </p>
+
+    <h2>8. Jenkins</h2>
+    <p>
+      <code>Jenkinsfile</code> uses the official Playwright Docker image so the agent does not need browsers
+      pre-installed. Stages: checkout → <code>npm ci</code> → lint → test → publish reports.
+    </p>
+    <p>Job parameters:</p>
+    <ul>
+      <li><code>SUITE</code> — all / smoke / regression / api / e2e (mapped to Playwright <code>--grep</code>)</li>
+      <li><code>BROWSER</code> — chromium / firefox / webkit / all</li>
+    </ul>
+    <p>Plugins expected: HTML Publisher, JUnit, Docker Pipeline. See <code>jenkins/README.md</code> if the agent has Node but no Docker.</p>
+    <div class="box">
+      Post actions always archive <code>reports/**</code> and <code>test-results/**</code>, even when the build is red.
+      That is the difference between “tests failed” and “we have no idea why”.
+    </div>
+
+    <h2>9. Things I would mention in an interview</h2>
+    <ul>
+      <li>Fixtures instead of constructing page objects in every spec.</li>
+      <li>Stay dates are offset + jittered because the demo env is shared.</li>
+      <li>API tests do not print tokens. They only assert a token string came back.</li>
+      <li>Axe results are attached even when we do not fail the build on every contrast issue in a third-party demo.</li>
+      <li>409 on a data-driven booking is treated as an environment clash, not a product bug.</li>
+    </ul>
+
+    <h2>10. Limits of this setup</h2>
+    <ul>
+      <li>The AUT is a public training site, not a company staging env with test accounts we own.</li>
+      <li>No visual regression (Percy/Applitools) — would add it if screenshots were part of the contract.</li>
+      <li>No contract tests against OpenAPI; payloads are typed in <code>src/types/models.ts</code> instead.</li>
+      <li>WebKit/Firefox are configured but not the default CI browser, to keep the public site load down.</li>
+    </ul>
+
+    <h2>11. Folder map</h2>
+    <pre>src/config/env.ts          BASE_URL + admin creds
+src/pages/*.page.ts        POM
+src/api/hotel.api.ts       REST wrappers
+src/fixtures/test.fixture.ts
+src/testdata/*.json
+tests/smoke|e2e|regression|negative|api|a11y
+playwright.config.ts
+Jenkinsfile
+docs/SDET-Project-Guide.pdf</pre>
+
+    <p class="muted" style="margin-top:36px;">End of guide · Chirag Khanduja · Hotel Booking Automation</p>
+  </section>
+</body>
+</html>

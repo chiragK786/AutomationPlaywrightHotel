@@ -1,0 +1,15 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+reports/html/
+reports/allure/
+reports/junit/
+allure-results/
+blob-report/
+.env
+.DS_Store
+*.log
+auth.json
+.idea/
+.vscode/

@@ -1,0 +1,20 @@
+[
+  {
+    "firstname": "Asha",
+    "lastname": "Mehta",
+    "email": "asha.mehta@example.com",
+    "phone": "07911112222"
+  },
+  {
+    "firstname": "Rohan",
+    "lastname": "Iyer",
+    "email": "rohan.iyer@example.com",
+    "phone": "07933334444"
+  },
+  {
+    "firstname": "Neel",
+    "lastname": "Kapoor",
+    "email": "neel.kapoor@example.com",
+    "phone": "07955556666"
+  }
+]
